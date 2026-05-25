@@ -1,0 +1,9 @@
+plugins {
+    id 'java-library-conventions'
+}
+
+dependencies {
+    api libs.eonz.functional;
+    api libs.semver4j;
+    api libs.jakarta.inject;
+}

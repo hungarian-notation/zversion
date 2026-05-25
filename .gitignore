@@ -1,0 +1,8 @@
+.vscode
+
+.gradle
+.kotlin
+
+build
+bin
+logs

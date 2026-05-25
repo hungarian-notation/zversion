@@ -1,0 +1,89 @@
+plugins {
+    id 'java-application-conventions'
+    id 'org.beryx.jlink' version '4.0.1'
+}
+
+configurations {
+    localSources {
+        canBeConsumed = false 
+        canBeResolved = true
+    }
+}
+
+dependencies {
+    implementation libs.jakarta.inject;
+    implementation libs.guice
+    implementation libs.picocli
+    implementation libs.slf4j.api
+    implementation libs.logback
+    implementation project(":zversion-core")
+
+    runtimeOnly libs.slf4j.jdkPlatform
+    runtimeOnly project(":zversion-vineflower")
+
+    localSources project(":zversion-core")
+    localSources project(":zversion-vineflower")
+}
+
+tasks.withType(JavaCompile) {
+    options.javaModuleVersion = project.version
+}
+
+jar {
+    manifest {
+        attributes(
+            'Implementation-Title': rootProject.name,
+            'Implementation-Version': project.version
+        )
+    }
+}
+
+application {
+    mainModule = 'net.eonz.zversion.app' 
+    mainClass = "net.eonz.zversion.app.Main"
+    applicationDefaultJvmArgs += [
+        "--sun-misc-unsafe-memory-access=deny",
+        "-Xms4g",
+        "-Xmx4g",
+        "-XX:+AlwaysPreTouch"
+    ]
+}
+
+jlink {
+    options = ['--bind-services']
+
+    launcher{
+        name = 'zversion'
+    }
+
+    mergedModule {
+        additive = true
+        uses 'org.jetbrains.java.decompiler.api.plugin.Plugin';
+    }
+}
+
+task collectSources(type: Copy) {
+    from tasks.sourcesJar
+    from configurations.localSources.incoming.artifactView { view ->
+        view.withVariantReselection()
+        view.attributes { attrs ->
+            attrs.attribute(DocsType.DOCS_TYPE_ATTRIBUTE, objects.named(DocsType, DocsType.SOURCES))
+        }
+        view.componentFilter { 
+            it instanceof ProjectComponentIdentifier 
+        }
+    }.files
+    
+    into(layout.buildDirectory.dir("sources"))
+}
+
+jpackage {
+    def sourcesDir = tasks.collectSources.destinationDir
+
+    imageOptions = ['--win-console', '--app-content', sourcesDir.path]
+    installerOptions = ['--win-dir-chooser']
+}
+
+tasks.named('jpackage') {
+    dependsOn 'collectSources'    
+}

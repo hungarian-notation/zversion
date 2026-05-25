@@ -1,0 +1,44 @@
+plugins {
+    id 'java'
+	id 'com.diffplug.spotless'
+}
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://jitpack.io' }
+}
+
+dependencies {
+    testImplementation("org.junit.jupiter:junit-jupiter:6.0.1")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+spotless {
+	java {
+		googleJavaFormat() 
+		trimTrailingWhitespace()
+		endWithNewline()
+
+        licenseHeaderFile(rootProject.file("spotless/copyright.java")) 
+	}
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(26)
+    }
+
+    withSourcesJar()
+}
+
+tasks.withType(Jar) {
+    from(rootProject.rootDir) {
+        include 'COPYING'
+        rename 'COPYING', 'LICENSE.TXT'
+        into 'META-INF'
+    }
+}
+
+tasks.named("test") {
+    useJUnitPlatform()
+}

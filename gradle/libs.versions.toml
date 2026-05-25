@@ -1,0 +1,13 @@
+[versions]
+slf4j = "2.0.17"
+
+[libraries]
+eonz-functional = { module = "com.github.hungarian-notation:eonz-functional", version = "0.1.5" }
+guice = { module = "com.google.inject:guice", version = "7.0.0" }
+jakarta-inject = { module = "jakarta.inject:jakarta.inject-api", version = "2.0.1" }
+logback = { module = "ch.qos.logback:logback-classic", version = "1.5.32" }
+picocli = { module = "info.picocli:picocli", version = "4.7.7" }
+semver4j = { module = "org.semver4j:semver4j", version = "6.0.0" }
+slf4j-jdkPlatform = { module = "org.slf4j:slf4j-jdk-platform-logging", version.ref = "slf4j" }
+slf4j-api = { module = "org.slf4j:slf4j-api", version.ref = "slf4j" }
+vineflower = { module ="org.vineflower:vineflower", version ="1.12.0" }
